@@ -152,20 +152,20 @@ export default function InventoryPage() {
             </label>
             <label>
               Cost
-              <input type="number" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} />
+              <input type="number" inputMode="numeric" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} />
             </label>
             <label>
               Sell Price
-              <input type="number" value={form.sell_price} onChange={(e) => setForm({ ...form, sell_price: e.target.value })} />
+              <input type="number" inputMode="numeric" value={form.sell_price} onChange={(e) => setForm({ ...form, sell_price: e.target.value })} />
             </label>
             <label>
               Opening Stock
-              <input type="number" value={form.stock_qty} onChange={(e) => setForm({ ...form, stock_qty: e.target.value })} />
+              <input type="number" inputMode="numeric" value={form.stock_qty} onChange={(e) => setForm({ ...form, stock_qty: e.target.value })} />
             </label>
             <label>
               Reorder Level
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 value={form.reorder_level}
                 onChange={(e) => setForm({ ...form, reorder_level: e.target.value })}
               />
@@ -240,6 +240,11 @@ export default function InventoryPage() {
                   <td>{p.category_name || '—'}</td>
                   <td>
                     {p.stock_qty} {p.unit}
+                    {!!p.reserved_qty && (
+                      <div className="muted" title="Claimed by baskets held at the till">
+                        {p.reserved_qty} held · {p.available_qty} free
+                      </div>
+                    )}
                   </td>
                   <td>{peso(p.cost_price)}</td>
                   <td>{peso(p.sell_price)}</td>

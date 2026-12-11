@@ -207,3 +207,23 @@ def test_monthly_report(client):
     data = r.json()
     assert "total_sales" in data
     assert data["period"] == "weekly"
+
+
+def test_product_search_matches_barcode(client):
+    """A scanner types the barcode and nothing else, so it must find the item."""
+    created = client.post("/api/products", json={
+        "sku": "BC-TEST-1", "name": "Barcode Probe Chain",
+        "cost_price": 100, "sell_price": 150, "stock_qty": 5,
+        "barcode": "4806501234567",
+    })
+    assert created.status_code == 200, created.text
+
+    hit = client.get("/api/products", params={"q": "4806501234567"}).json()
+    assert [p["sku"] for p in hit] == ["BC-TEST-1"]
+
+    # A partial scan still narrows, and the barcode comes back for the till.
+    assert any(p["barcode"] == "4806501234567"
+               for p in client.get("/api/products", params={"q": "48065012"}).json())
+
+    # An unrelated code finds nothing rather than everything.
+    assert client.get("/api/products", params={"q": "9999999999999"}).json() == []

@@ -10,6 +10,7 @@ import {
 } from 'recharts'
 import { api, peso } from '../api'
 import type { Dashboard, ProductStat } from '../api'
+import { useChartTheme } from '../chartTheme'
 
 type Metric = 'amount' | 'qty' | 'profit'
 type PerfPeriod = 'monthly' | 'yearly'
@@ -32,6 +33,7 @@ function metricLabel(metric: Metric) {
 }
 
 export default function DashboardPage() {
+  const chart = useChartTheme()
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth() + 1)
@@ -149,16 +151,17 @@ export default function DashboardPage() {
             <div style={{ width: '100%', height: 300 }}>
               <ResponsiveContainer>
                 <BarChart data={movers} layout="vertical" margin={{ left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#d5d0c4" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis type="number" tick={chart.tick} />
+                  <YAxis type="category" dataKey="name" width={140} tick={chart.tick} />
                   <Tooltip
+                    {...chart.tooltip}
                     formatter={(v) =>
                       metric === 'qty' ? Number(v).toLocaleString() : peso(Number(v))
                     }
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.full || ''}
                   />
-                  <Bar dataKey="value" fill="#d62828" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="value" fill={chart.colors[0]} radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -168,16 +171,17 @@ export default function DashboardPage() {
             <div style={{ width: '100%', height: 300 }}>
               <ResponsiveContainer>
                 <BarChart data={profitable} layout="vertical" margin={{ left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#d5d0c4" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis type="number" tick={chart.tick} />
+                  <YAxis type="category" dataKey="name" width={140} tick={chart.tick} />
                   <Tooltip
+                    {...chart.tooltip}
                     formatter={(v) =>
                       metric === 'qty' ? Number(v).toLocaleString() : peso(Number(v))
                     }
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.full || ''}
                   />
-                  <Bar dataKey="value" fill="#1a1f24" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="value" fill={chart.colors[2]} radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -191,11 +195,11 @@ export default function DashboardPage() {
           <div style={{ width: '100%', height: 260 }}>
             <ResponsiveContainer>
               <BarChart data={data.monthly_trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d5d0c4" />
-                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v) => peso(Number(v))} />
-                <Bar dataKey="total" fill="#d62828" radius={[6, 6, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="label" tick={chart.tickLarge} />
+                <YAxis tick={chart.tickLarge} />
+                <Tooltip {...chart.tooltip} formatter={(v) => peso(Number(v))} />
+                <Bar dataKey="total" fill={chart.colors[0]} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

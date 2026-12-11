@@ -13,8 +13,8 @@ import {
 } from 'recharts'
 import { api, peso } from '../api'
 import type { InventoryReport, PeriodReport } from '../api'
+import { useChartTheme } from '../chartTheme'
 
-const COLORS = ['#d62828', '#1a1f24', '#2a9d8f', '#e9c46a', '#457b9d', '#6d597a']
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -30,6 +30,7 @@ function metricLabel(metric: Metric) {
 }
 
 export default function ReportsPage() {
+  const chart = useChartTheme()
   const now = new Date()
   const [period, setPeriod] = useState<Period>('monthly')
   const [year, setYear] = useState(now.getFullYear())
@@ -135,11 +136,11 @@ export default function ReportsPage() {
           <div style={{ width: '100%', height: 280 }}>
             <ResponsiveContainer>
               <BarChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d5d0c4" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(v) => peso(Number(v))} />
-                <Bar dataKey="total" fill="#1a1f24" radius={[5, 5, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="label" tick={chart.tick} />
+                <YAxis tick={chart.tick} />
+                <Tooltip {...chart.tooltip} formatter={(v) => peso(Number(v))} />
+                <Bar dataKey="total" fill={chart.colors[2]} radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -149,12 +150,13 @@ export default function ReportsPage() {
           <div style={{ width: '100%', height: 280 }}>
             <ResponsiveContainer>
               <PieChart>
-                <Pie data={sales.by_category} dataKey="total" nameKey="category" outerRadius={100} label>
+                <Pie data={sales.by_category} dataKey="total" nameKey="category" outerRadius={100}
+                     stroke="var(--bg-elevated)" strokeWidth={2} label>
                   {sales.by_category.map((_, idx) => (
-                    <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
+                    <Cell key={idx} fill={chart.colors[idx % chart.colors.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(v) => peso(Number(v))} />
+                <Tooltip {...chart.tooltip} formatter={(v) => peso(Number(v))} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -175,16 +177,17 @@ export default function ReportsPage() {
         <div style={{ width: '100%', height: 320, marginTop: '0.75rem' }}>
           <ResponsiveContainer>
             <BarChart data={topChart} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#d5d0c4" />
-              <XAxis type="number" tick={{ fontSize: 11 }} />
-              <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+              <XAxis type="number" tick={chart.tick} />
+              <YAxis type="category" dataKey="name" width={140} tick={chart.tick} />
               <Tooltip
+                {...chart.tooltip}
                 formatter={(v) => (metric === 'qty' ? Number(v).toLocaleString() : peso(Number(v)))}
                 labelFormatter={(_, payload) => payload?.[0]?.payload?.full || ''}
               />
               <Bar
                 dataKey="value"
-                fill={metric === 'profit' ? '#2a9d8f' : metric === 'qty' ? '#457b9d' : '#d62828'}
+                fill={metric === 'profit' ? chart.colors[3] : metric === 'qty' ? chart.colors[2] : chart.colors[0]}
                 radius={[0, 6, 6, 0]}
               />
             </BarChart>
