@@ -4,7 +4,7 @@ import {
 } from 'recharts'
 import { api, peso } from '../api'
 import type { AbcOut, MoversOut, OverviewOut, ProductForecast, ReorderOut } from '../api'
-import { CHART_ACCENT, CHART_GRID, CHART_TICK, CHART_TOOLTIP } from '../chartTheme'
+import { useChartTheme } from '../chartTheme'
 
 type Tab = 'reorder' | 'fast' | 'dead' | 'abc'
 
@@ -20,6 +20,7 @@ function movementClass(movement: string) {
 }
 
 export default function StockIntelligencePage() {
+  const chart = useChartTheme()
   const [tab, setTab] = useState<Tab>('reorder')
   const [days, setDays] = useState(90)
   const [overview, setOverview] = useState<OverviewOut | null>(null)
@@ -281,11 +282,11 @@ export default function StockIntelligencePage() {
             <div style={{ width: '100%', height: 220 }}>
               <ResponsiveContainer>
                 <BarChart data={detail.weekly_demand}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
-                  <XAxis dataKey="week_of" tick={CHART_TICK} />
-                  <YAxis tick={CHART_TICK} />
-                  <Tooltip {...CHART_TOOLTIP} />
-                  <Bar dataKey="qty" fill={CHART_ACCENT} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis dataKey="week_of" tick={chart.tick} />
+                  <YAxis tick={chart.tick} />
+                  <Tooltip {...chart.tooltip} />
+                  <Bar dataKey="qty" fill={chart.colors[0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

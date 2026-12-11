@@ -33,6 +33,8 @@ The original Excel+VBA pattern (seen in open systems like [Sales_Inventory_Track
 - **Backdate sales** on POS with a sale date/time picker
 - **Job queue** for bikes in the shop — parts and labour on one ticket, stock moves at checkout
 - **Held sales** — park a basket at the till, identified by customer/plate, and it *reserves* its parts
+- **Barcode scanning** at the POS — scan, it lands in the basket, scan again
+- **Light and dark themes**, dark by default, remembered per device
 - **Till → job ticket** — send a cart of parts and labour onto a bike already in
   the shop, so it lands on that customer's one invoice
 - **Handwritten sales photo scan** (OCR) with editable review — correct qty/price/date and select inventory items before import
@@ -216,6 +218,73 @@ When uploading a full `.xlsm` for sales, the importer prefers the **SALES** shee
 | POST | `/api/purchases` | Receive stock |
 | POST | `/api/imports/sales/preview` | Preview sales file |
 | POST | `/api/imports/sales` | Import sales file & update stock |
+
+## Serving the built frontend
+
+The shop runs behind Cloudflare, with the Proxmox LXC as the origin. Two
+things follow from that, and both are set in `backend/app/main.py`:
+
+**Everything is confined to the build directory.** The frontend is served
+through `StaticFiles`, which resolves and checks containment before opening
+anything. An earlier hand-rolled fallback joined the request path onto the
+static root and served whatever existed, which meant `/../data/kygsmoto.db`
+handed over the shop's entire database. A climb-out now falls through to
+`index.html` like any other unknown route.
+
+**Cache headers are stated, not guessed.** With none from the origin
+Cloudflare picks its own TTL — it chose four hours, long enough that a deploy
+kept serving the previous icons and, worse, the previous service worker,
+which hands the old app to anyone who has it installed. No hard refresh can
+clear that, because it is not on the user's machine. So:
+
+| Files | Header | Why |
+| --- | --- | --- |
+| `/assets/*` | `max-age=31536000, immutable` | Vite puts the hash in the name |
+| everything else | `no-cache` | one name across every build |
+
+`no-cache` does not mean "do not store": the file is still cached, the cache
+just asks first and usually gets a 304. That is why these are served through
+`StaticFiles` too — `FileResponse` alone does not answer conditional
+requests, and re-sending 115 KB of fonts on every page load would cost more
+than the staleness it fixed.
+
+## Themes
+
+Dark by default, light on request, remembered per device. The dark palette is
+lifted from the shop's own site at kygs.tsogs.cloud — near-black ground, red
+primary, gold secondary, the same colours as the logo where KYGS is gold and
+MOTORCYCLE is red.
+
+Every colour resolves through CSS custom properties, so the second theme is a
+block of values rather than a sweep through the pages. Three things need care
+beyond re-declaring tokens:
+
+- **The top bar stays dark in both themes.** The site's header is black and
+  the logo is drawn for a dark circle, so the bar has its own `--nav-ink`
+  tokens; the page's `--ink` flips and would vanish against it.
+- **The charts read the tokens at runtime.** Recharts paints into SVG
+  attributes and cannot see a custom property, so `useChartTheme()` reads the
+  computed values back out and re-reads when the theme attribute changes.
+- **The theme is set before first paint** by a small inline script in
+  `index.html`. Waiting for React means a dark flash on the way to light.
+
+Light is a deliberate choice rather than the device's `prefers-color-scheme`:
+most phones ship set to light, and following them would hand the majority of
+staff a theme that does not look like the business.
+
+## Scanning at the till
+
+The counter's hands are on a scanner, not a mouse. Sales / POS puts the cursor
+in its scan box on arrival; a scanner types the code and presses Enter, which
+rings the item straight into the basket, clears the box and keeps focus for
+the next scan. Scanning the same item twice adds to its line rather than
+making a second one.
+
+An exact barcode or SKU wins outright; otherwise a search narrowed to one item
+counts as a choice, and anything still ambiguous is left on screen to pick
+from. Typing a name works the same way for staff without a scanner. Product
+search matches the barcode column on the server too, so Inventory finds a
+scanned item as readily as the till does.
 
 ## The mark
 

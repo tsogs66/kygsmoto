@@ -517,6 +517,8 @@ export type Product = {
   stock_qty: number
   reorder_level: number
   location?: string
+  /** Scanned at the till; the POS search matches on it. */
+  barcode?: string
   is_active: boolean
   category_name?: string
   supplier_name?: string

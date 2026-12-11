@@ -372,7 +372,7 @@ export default function ImportPage() {
                 <img
                   src={photoUrl}
                   alt="Sales report scan"
-                  style={{ width: '100%', maxHeight: 420, objectFit: 'contain', borderRadius: 8, background: '#111' }}
+                  style={{ width: '100%', maxHeight: 420, objectFit: 'contain', borderRadius: 8, background: 'var(--media-mat)' }}
                 />
               )}
               {ocrPreview && (
@@ -483,7 +483,7 @@ export default function ImportPage() {
                       </td>
                       <td>
                         <input
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="0"
                           step="1"
                           value={row.quantity ?? ''}
@@ -493,7 +493,7 @@ export default function ImportPage() {
                       </td>
                       <td>
                         <input
-                          type="number"
+                          type="number" inputMode="decimal"
                           min="0"
                           step="0.01"
                           value={row.unit_price ?? ''}
