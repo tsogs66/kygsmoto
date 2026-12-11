@@ -431,10 +431,10 @@ export default function JobQueuePage() {
                   <ProductSearchSelect products={addKind === 'part' ? parts : services}
                                        value={addProductId ? Number(addProductId) : null}
                                        onSelect={(id) => setAddProductId(String(id))} />
-                  <input type="number" min="1" step="1" value={addQty} style={{ width: 80 }}
+                  <input type="number" inputMode="numeric" min="1" step="1" value={addQty} style={{ width: 80 }}
                          title="Quantity"
                          onChange={(e) => setAddQty(e.target.value)} />
-                  <input type="number" min="0" step="0.01" value={addDiscount}
+                  <input type="number" inputMode="decimal" min="0" step="0.01" value={addDiscount}
                          style={{ width: 90 }} title="Discount on this line"
                          onChange={(e) => setAddDiscount(e.target.value)} />
                   <button className="btn secondary" disabled={!addProductId}

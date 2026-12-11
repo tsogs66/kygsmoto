@@ -33,6 +33,8 @@ The original Excel+VBA pattern (seen in open systems like [Sales_Inventory_Track
 - **Backdate sales** on POS with a sale date/time picker
 - **Job queue** for bikes in the shop — parts and labour on one ticket, stock moves at checkout
 - **Held sales** — park a basket at the till, identified by customer/plate, and it *reserves* its parts
+- **Barcode scanning** at the POS — scan, it lands in the basket, scan again
+- **Light and dark themes**, dark by default, remembered per device
 - **Till → job ticket** — send a cart of parts and labour onto a bike already in
   the shop, so it lands on that customer's one invoice
 - **Handwritten sales photo scan** (OCR) with editable review — correct qty/price/date and select inventory items before import
@@ -216,6 +218,44 @@ When uploading a full `.xlsm` for sales, the importer prefers the **SALES** shee
 | POST | `/api/purchases` | Receive stock |
 | POST | `/api/imports/sales/preview` | Preview sales file |
 | POST | `/api/imports/sales` | Import sales file & update stock |
+
+## Themes
+
+Dark by default, light on request, remembered per device. The dark palette is
+lifted from the shop's own site at kygs.tsogs.cloud — near-black ground, red
+primary, gold secondary, the same colours as the logo where KYGS is gold and
+MOTORCYCLE is red.
+
+Every colour resolves through CSS custom properties, so the second theme is a
+block of values rather than a sweep through the pages. Three things need care
+beyond re-declaring tokens:
+
+- **The top bar stays dark in both themes.** The site's header is black and
+  the logo is drawn for a dark circle, so the bar has its own `--nav-ink`
+  tokens; the page's `--ink` flips and would vanish against it.
+- **The charts read the tokens at runtime.** Recharts paints into SVG
+  attributes and cannot see a custom property, so `useChartTheme()` reads the
+  computed values back out and re-reads when the theme attribute changes.
+- **The theme is set before first paint** by a small inline script in
+  `index.html`. Waiting for React means a dark flash on the way to light.
+
+Light is a deliberate choice rather than the device's `prefers-color-scheme`:
+most phones ship set to light, and following them would hand the majority of
+staff a theme that does not look like the business.
+
+## Scanning at the till
+
+The counter's hands are on a scanner, not a mouse. Sales / POS puts the cursor
+in its scan box on arrival; a scanner types the code and presses Enter, which
+rings the item straight into the basket, clears the box and keeps focus for
+the next scan. Scanning the same item twice adds to its line rather than
+making a second one.
+
+An exact barcode or SKU wins outright; otherwise a search narrowed to one item
+counts as a choice, and anything still ambiguous is left on screen to pick
+from. Typing a name works the same way for staff without a scanner. Product
+search matches the barcode column on the server too, so Inventory finds a
+scanned item as readily as the till does.
 
 ## The mark
 

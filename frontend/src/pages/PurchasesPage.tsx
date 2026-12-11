@@ -446,12 +446,12 @@ export default function PurchasesPage() {
             </label>
             <label>
               Qty
-              <input type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
+              <input type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
             </label>
             <label>
               Unit Cost
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 placeholder="Use product cost"
                 value={unitCost}
                 onChange={(e) => setUnitCost(e.target.value)}
@@ -609,7 +609,7 @@ export default function PurchasesPage() {
                     </td>
                     <td>
                       <input
-                        type="number"
+                        type="number" inputMode="numeric"
                         min="0.01"
                         step="1"
                         value={l.quantity}
@@ -625,7 +625,7 @@ export default function PurchasesPage() {
                     </td>
                     <td>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         min="0"
                         step="0.01"
                         value={l.unit_cost}
@@ -667,14 +667,14 @@ export default function PurchasesPage() {
               }}
             />
             <input
-              type="number"
+              type="number" inputMode="numeric"
               value={editQty}
               onChange={(e) => setEditQty(e.target.value)}
               style={{ width: 70 }}
               placeholder="Qty"
             />
             <input
-              type="number"
+              type="number" inputMode="numeric"
               value={editCost}
               onChange={(e) => setEditCost(e.target.value)}
               style={{ width: 90 }}
@@ -732,7 +732,7 @@ export default function PurchasesPage() {
                   maxHeight: 360,
                   objectFit: 'contain',
                   borderRadius: 8,
-                  background: '#111',
+                  background: 'var(--media-mat)',
                 }}
               />
             )}
@@ -780,7 +780,7 @@ export default function PurchasesPage() {
                     maxHeight: 420,
                     objectFit: 'contain',
                     borderRadius: 8,
-                    background: '#111',
+                    background: 'var(--media-mat)',
                   }}
                 />
               )}
@@ -898,7 +898,7 @@ export default function PurchasesPage() {
                         </td>
                         <td>
                           <input
-                            type="number"
+                            type="number" inputMode="numeric"
                             min="0"
                             step="1"
                             value={row.quantity ?? ''}
@@ -916,7 +916,7 @@ export default function PurchasesPage() {
                         </td>
                         <td>
                           <input
-                            type="number"
+                            type="number" inputMode="decimal"
                             min="0"
                             step="0.01"
                             value={row.unit_price ?? ''}

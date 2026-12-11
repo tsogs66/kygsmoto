@@ -249,6 +249,9 @@ def list_products(
             | (Product.sku.ilike(like))
             | (Product.brand.ilike(like))
             | (Product.fitment.ilike(like))
+            # A scanner types the barcode and nothing else, so it has to be
+            # searchable or the column may as well not exist.
+            | (Product.barcode.ilike(like))
         )
     if category_id:
         query = query.filter(Product.category_id == category_id)

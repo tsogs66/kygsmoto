@@ -9,9 +9,11 @@
  * because both are what survives 16px in a browser tab: twelve fine teeth
  * blur into a fuzzy ring and a thin stem is the first thing to disappear.
  *
- * Drawn rather than imported so it inherits the app's tokens and stays crisp
- * at any size. The hub is filled with the bar colour so the letter reads on
- * light and dark alike — a favicon has no say in the tab it lands on.
+ * Coloured from the shop's own logo rather than the app's chrome: a red ring
+ * for MOTORCYCLE, a gold K for KYGS. Drawn rather than imported so it stays
+ * crisp at any size and follows the tokens. The hub keeps the bar's dark fill
+ * in both themes, because the gold K needs a dark ground to hold contrast and
+ * a favicon has no say in the tab it lands on.
  */
 export default function BrandMark({ size = 28 }: { size?: number }) {
   return (
@@ -25,7 +27,7 @@ export default function BrandMark({ size = 28 }: { size?: number }) {
       </g>
       <circle cx="32" cy="32" r="23" fill="none" stroke="var(--accent)" strokeWidth="5.5" />
       <circle cx="32" cy="32" r="18" fill="var(--nav)" />
-      <g fill="var(--ink)">
+      <g fill="var(--accent-2)">
         <rect x="20.8" y="21" width="8.05" height="22" rx="1" />
         <path d="M40.9 21h-6.2l-7.4 9.6 3.6 4.7z" />
         <path d="M34.7 43h6.2l-7.6-10 -3.6 4.6z" />

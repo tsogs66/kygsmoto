@@ -1,5 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import BrandMark from './components/BrandMark'
+import { applyTheme, initialTheme, type Theme } from './theme'
 import DashboardPage from './pages/DashboardPage'
 import InventoryPage from './pages/InventoryPage'
 import SalesPage from './pages/SalesPage'
@@ -21,6 +23,12 @@ const links = [
 ]
 
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(initialTheme)
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -37,6 +45,18 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        >
+          {theme === 'dark' ? '☀' : '☾'}
+          <span className="theme-toggle-text">
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </span>
+        </button>
       </header>
       <main className="main">
         <Routes>

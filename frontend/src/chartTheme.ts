@@ -1,40 +1,69 @@
+import { useEffect, useState } from 'react'
+
 /**
- * One place for what the charts are allowed to look like.
+ * What the charts are allowed to look like, read from the live theme.
  *
- * Recharts paints its own defaults — mid-grey ticks, a white tooltip — which
- * were invisible against the slate ground once the palette moved. These are
- * the values every chart on the site reads, so a future palette change is one
- * file rather than a hunt through pages.
+ * Recharts takes plain values, not CSS — it paints ticks and tooltips into
+ * SVG attributes, so it cannot see a custom property. These used to be
+ * literal darks, which was fine until the app grew a light mode and the axis
+ * labels turned invisible on white. So the values are read back out of the
+ * computed stylesheet at render time and re-read whenever the theme changes.
  */
 
-export const CHART_GRID = '#2c3846'
-export const CHART_TICK = { fontSize: 11, fill: '#8b9bb0' }
-export const CHART_TICK_LG = { fontSize: 12, fill: '#8b9bb0' }
-export const CHART_AXIS_LINE = '#2c3846'
+const read = (name: string, fallback: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 
-/** Series colours, ordered so neighbours stay distinguishable. */
-export const CHART_COLORS = [
-  '#ff6b35',
-  '#3d9df5',
-  '#35c77a',
-  '#f5b93d',
-  '#a78bfa',
-  '#f2564c',
-]
+function snapshot() {
+  const grid = read('--line', '#2a2a2a')
+  const soft = read('--ink-soft', '#b5b5b5')
+  const ink = read('--ink', '#f4f4f4')
+  const surface = read('--bg-elevated', '#161616')
+  return {
+    grid,
+    tick: { fontSize: 11, fill: soft },
+    tickLarge: { fontSize: 12, fill: soft },
+    /** Series colours, ordered so neighbours stay distinguishable. */
+    colors: [
+      read('--accent', '#e11d1d'),
+      read('--accent-2', '#ffc400'),
+      read('--info', '#4ea8ff'),
+      read('--ok', '#3ccf7a'),
+      '#a78bfa',
+      '#ff8c42',
+    ],
+    /** A raised card, not a white box punched into the page. */
+    tooltip: {
+      contentStyle: {
+        background: surface,
+        border: `1px solid ${grid}`,
+        borderRadius: 10,
+        color: ink,
+      },
+      labelStyle: { color: soft },
+      itemStyle: { color: ink },
+      cursor: { fill: read('--accent-tint', 'rgba(225, 29, 29, 0.14)') },
+    },
+  }
+}
 
-export const CHART_ACCENT = CHART_COLORS[0]
-export const CHART_SECONDARY = CHART_COLORS[1]
-export const CHART_OK = CHART_COLORS[2]
+export type ChartTheme = ReturnType<typeof snapshot>
 
-/** Tooltip chrome: a raised card, not a white box punched in the dark. */
-export const CHART_TOOLTIP = {
-  contentStyle: {
-    background: '#1e2733',
-    border: '1px solid #2c3846',
-    borderRadius: 10,
-    color: '#e6edf3',
-  },
-  labelStyle: { color: '#8b9bb0' },
-  itemStyle: { color: '#e6edf3' },
-  cursor: { fill: 'rgba(255, 107, 53, 0.08)' },
+/**
+ * Re-reads when the theme attribute flips. A MutationObserver rather than
+ * lifting theme state through every page: the charts only care that it
+ * changed, not who changed it.
+ */
+export function useChartTheme(): ChartTheme {
+  const [tokens, setTokens] = useState(snapshot)
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTokens(snapshot()))
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+    return () => observer.disconnect()
+  }, [])
+
+  return tokens
 }

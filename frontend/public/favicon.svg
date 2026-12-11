@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="KYGSMOTO">
-  <g fill="#ff6b35">
+  <g fill="#e11d1d">
     <rect x="27.75" y="0.5" width="8.5" height="9" rx="4.05" transform="rotate(0 32 32)"/>
     <rect x="27.75" y="0.5" width="8.5" height="9" rx="4.05" transform="rotate(36 32 32)"/>
     <rect x="27.75" y="0.5" width="8.5" height="9" rx="4.05" transform="rotate(72 32 32)"/>
@@ -11,9 +11,9 @@
     <rect x="27.75" y="0.5" width="8.5" height="9" rx="4.05" transform="rotate(288 32 32)"/>
     <rect x="27.75" y="0.5" width="8.5" height="9" rx="4.05" transform="rotate(324 32 32)"/>
   </g>
-  <circle cx="32" cy="32" r="23" fill="none" stroke="#ff6b35" stroke-width="5.5"/>
-  <circle cx="32" cy="32" r="18" fill="#171e26"/>
-  <g fill="#f3f1ec">
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#e11d1d" stroke-width="5.5"/>
+  <circle cx="32" cy="32" r="18" fill="#0b0b0b"/>
+  <g fill="#ffc400">
     <rect x="20.8" y="21" width="8.05" height="22" rx="1"/>
     <path d="M40.9 21h-6.2l-7.4 9.6 3.6 4.7z"/>
     <path d="M34.7 43h6.2l-7.6-10 -3.6 4.6z"/>

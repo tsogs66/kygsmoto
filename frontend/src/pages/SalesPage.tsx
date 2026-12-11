@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api, JOB_STATUS_LABEL, peso } from '../api'
 import type { Customer, HeldSale, Job, Product, Sale } from '../api'
@@ -34,6 +34,7 @@ export default function SalesPage() {
     label: '', customer_name: '', contact: '', plate_no: '', motorcycle: '', note: '',
   })
   const [holdSaveCustomer, setHoldSaveCustomer] = useState(false)
+  const scanRef = useRef<HTMLInputElement>(null)
   const [saleDate, setSaleDate] = useState(() => {
     const d = new Date()
     const pad = (n: number) => String(n).padStart(2, '0')
@@ -64,6 +65,12 @@ export default function SalesPage() {
     load()
   }, [period, year, month])
 
+  // The counter's hands are on a scanner, not a mouse: start in the box it
+  // types into.
+  useEffect(() => {
+    scanRef.current?.focus()
+  }, [])
+
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase()
     if (!q) return products
@@ -72,7 +79,8 @@ export default function SalesPage() {
         p.sku.toLowerCase().includes(q) ||
         p.name.toLowerCase().includes(q) ||
         (p.brand || '').toLowerCase().includes(q) ||
-        (p.fitment || '').toLowerCase().includes(q),
+        (p.fitment || '').toLowerCase().includes(q) ||
+        (p.barcode || '').toLowerCase().includes(q),
     )
   }, [products, productSearch])
 
@@ -102,11 +110,8 @@ export default function SalesPage() {
     [cart],
   )
 
-  const addLine = () => {
-    const product = products.find((p) => p.id === Number(productId))
-    if (!product) return
-    const quantity = Number(qty)
-    if (!quantity || quantity <= 0) return
+  /** Put a product in the basket, merging with a line that already has it. */
+  const addToCart = (product: Product, quantity: number) => {
     setCart((prev) => {
       const existing = prev.find((l) => l.product.id === product.id)
       if (existing) {
@@ -117,6 +122,42 @@ export default function SalesPage() {
       return [...prev, { product, quantity, discount: 0 }]
     })
     setQty('1')
+  }
+
+  const addLine = () => {
+    const product = products.find((p) => p.id === Number(productId))
+    if (!product) return
+    const quantity = Number(qty)
+    if (!quantity || quantity <= 0) return
+    addToCart(product, quantity)
+  }
+
+  /**
+   * A barcode scanner is a keyboard: it types the code and presses Enter.
+   * So Enter in the search box rings the item straight into the basket and
+   * clears itself, ready for the next scan — no reaching for the mouse
+   * between items. An exact barcode or SKU wins outright even when the text
+   * also matches other products by name; otherwise a search narrowed to a
+   * single item counts as a choice. Anything still ambiguous is left on
+   * screen for the counter to pick from.
+   */
+  const scanSearch = () => {
+    const term = productSearch.trim()
+    if (!term) return
+    const lower = term.toLowerCase()
+    const exact = products.find(
+      (p) => (p.barcode || '').toLowerCase() === lower || p.sku.toLowerCase() === lower,
+    )
+    const hit = exact || (filteredProducts.length === 1 ? filteredProducts[0] : null)
+    if (!hit) {
+      setError(`No item matches "${term}"`)
+      return
+    }
+    setError('')
+    addToCart(hit, Math.max(1, Number(qty) || 1))
+    setProductSearch('')
+    setProductId('')
+    scanRef.current?.focus()
   }
 
   const selectedCustomer = customers.find((c) => c.id === customerId) || null
@@ -405,15 +446,27 @@ export default function SalesPage() {
               </span>
             </label>
             <label className="full">
-              Search item
+              Scan or search item
               <input
-                placeholder="SKU, name, brand, fitment…"
+                ref={scanRef}
+                placeholder="Scan barcode, or type SKU / name / brand…"
                 value={productSearch}
                 onChange={(e) => {
                   setProductSearch(e.target.value)
                   setProductId('')
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    // The form around this would otherwise take Enter as
+                    // "complete the sale" — exactly the wrong thing mid-basket.
+                    e.preventDefault()
+                    scanSearch()
+                  }
+                }}
               />
+              <span className="muted" style={{ fontSize: '0.78rem' }}>
+                Enter adds the match straight to the cart.
+              </span>
             </label>
             <label>
               Product
@@ -429,7 +482,7 @@ export default function SalesPage() {
             </label>
             <label>
               Qty
-              <input type="number" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} />
+              <input type="number" inputMode="numeric" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} />
             </label>
           </div>
           <div style={{ margin: '0.8rem 0' }}>
@@ -452,7 +505,7 @@ export default function SalesPage() {
                 )}
               </div>
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 min="1"
                 value={line.quantity}
                 onChange={(e) =>
@@ -468,7 +521,7 @@ export default function SalesPage() {
               <label className="muted" style={{ fontSize: '0.72rem' }}>
                 Less
                 <input
-                  type="number"
+                  type="number" inputMode="decimal"
                   min="0"
                   step="0.01"
                   value={line.discount}
