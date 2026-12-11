@@ -219,6 +219,35 @@ When uploading a full `.xlsm` for sales, the importer prefers the **SALES** shee
 | POST | `/api/imports/sales/preview` | Preview sales file |
 | POST | `/api/imports/sales` | Import sales file & update stock |
 
+## Serving the built frontend
+
+The shop runs behind Cloudflare, with the Proxmox LXC as the origin. Two
+things follow from that, and both are set in `backend/app/main.py`:
+
+**Everything is confined to the build directory.** The frontend is served
+through `StaticFiles`, which resolves and checks containment before opening
+anything. An earlier hand-rolled fallback joined the request path onto the
+static root and served whatever existed, which meant `/../data/kygsmoto.db`
+handed over the shop's entire database. A climb-out now falls through to
+`index.html` like any other unknown route.
+
+**Cache headers are stated, not guessed.** With none from the origin
+Cloudflare picks its own TTL — it chose four hours, long enough that a deploy
+kept serving the previous icons and, worse, the previous service worker,
+which hands the old app to anyone who has it installed. No hard refresh can
+clear that, because it is not on the user's machine. So:
+
+| Files | Header | Why |
+| --- | --- | --- |
+| `/assets/*` | `max-age=31536000, immutable` | Vite puts the hash in the name |
+| everything else | `no-cache` | one name across every build |
+
+`no-cache` does not mean "do not store": the file is still cached, the cache
+just asks first and usually gets a 304. That is why these are served through
+`StaticFiles` too — `FileResponse` alone does not answer conditional
+requests, and re-sending 115 KB of fonts on every page load would cost more
+than the staleness it fixed.
+
 ## Themes
 
 Dark by default, light on request, remembered per device. The dark palette is
